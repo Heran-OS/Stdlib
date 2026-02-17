@@ -2,7 +2,6 @@
 
 [![Language: Zig](https://img.shields.io/badge/language-Zig-f7a41d?logo=zig&logoColor=white)](https://ziglang.org)
 [![Library: Standalone](https://img.shields.io/badge/library-standalone-orange?style=flat-square)](#)
-[![OS: Heran-OS](https://img.shields.io/badge/OS-Heran-OS-6f42c1?style=flat-square)](https://github.com/Heran-OS)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Build Status](https://img.shields.io/badge/build-passing-brightgreen?style=flat-square&logo=github)](#)
 [![Platform: ARM](https://img.shields.io/badge/platform-ARM-blue?style=flat-square&logo=arm)](#)
@@ -11,14 +10,14 @@ Extended Standard Library for [HeranOS](https://github.com/Heran-OS) - A special
 
 ## Overview
 
-`Stdlib` provides foundational utilities and data structures that extend Zig's standard library, specifically designed for kernel and system development in the Heran-OS ecosystem.
+`Stdlib` provides foundational utilities and data structures that extend Zig's standard library, specifically designed for kernel and system development in the HeranOS ecosystem.
 
 ## Standalone Library
 
-**This library is designed to be modular and independent.** Each module can be used separately in your own Zig projects without depending on the entire Heran-OS ecosystem:
+**This library is designed to be modular and independent.** Each module can be used separately in your own Zig projects without depending on the entire HeranOS ecosystem:
 
 ```zig
-// Use only what you need - no dependencies on Heran-OS!
+// Use only what you need - no dependencies on HeranOS!
 const collections = @import("Stdlib").collections;
 const crypto = @import("Stdlib").crypto;
 const async_lib = @import("Stdlib").async_lib;
@@ -153,7 +152,7 @@ This library is designed to work with:
 - [ ] Benchmark suite for performance comparison
 
 ### Phase 2: Tree Structures
-- [ ] B-Tree implementation for database/index operations
+- [X] B-Tree implementation for database/index operations
 - [ ] Red-Black Tree for ordered maps/sets
 - [ ] Radix Tree (compressed trie) for routing/prefix matching
 - [ ] Skip List for concurrent ordered structures

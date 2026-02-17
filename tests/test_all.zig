@@ -21,3 +21,9 @@ test "crypto module exists" {
 test "arm_intrinsics module exists" {
     _ = Stdlib.arm_intrinsics;
 }
+
+test "integration" {}
+
+test "unit" {
+    std.testing.refAllDecls(@import("unit/test_btree.zig"));
+}
