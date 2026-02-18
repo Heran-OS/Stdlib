@@ -1,5 +1,5 @@
 /// Generic comparison function that handles various types
-fn lessThan(comptime T: type, a: T, b: T) bool {
+pub fn lessThan(comptime T: type, a: T, b: T) bool {
     return switch (@typeInfo(T)) {
         // All integer types (signed, unsigned, C ints, usize, etc.)
         .int => a < b,
@@ -28,7 +28,7 @@ fn lessThan(comptime T: type, a: T, b: T) bool {
     };
 }
 
-fn greaterThan(comptime T: type, a: T, b: T) bool {
+pub fn greaterThan(comptime T: type, a: T, b: T) bool {
     return switch (@typeInfo(T)) {
         // All integer types (signed, unsigned, C ints, usize, etc.)
         .int => a > b,
@@ -49,6 +49,35 @@ fn greaterThan(comptime T: type, a: T, b: T) bool {
             }
             if (@hasDecl(T, "cmp")) {
                 break :blk a.cmp(b) == .gt;
+            }
+
+            @compileError("Type " ++ @typeName(T) ++
+                " is not supported. Use primitive, enum, or implement compare/cmp.");
+        },
+    };
+}
+
+pub fn gEqual(comptime T: type, a: T, b: T) bool {
+    return switch (@typeInfo(T)) {
+        // All integer types (signed, unsigned, C ints, usize, etc.)
+        .int => a == b,
+
+        // Floating-point types
+        .float => a == b,
+
+        // Booleans: false < true
+        .bool => @intFromBool(a) == @intFromBool(b),
+
+        // Enums: compare by tag value
+        .@"enum" => @intFromEnum(a) == @intFromEnum(b),
+
+        else => blk: {
+            // User-defined comparison methods
+            if (@hasDecl(T, "compare")) {
+                break :blk a.compare(b) == .eq;
+            }
+            if (@hasDecl(T, "cmp")) {
+                break :blk a.cmp(b) == .eq;
             }
 
             @compileError("Type " ++ @typeName(T) ++

@@ -1,5 +1,6 @@
 const std = @import("std");
 const print = std.debug.print;
+const Generic = @import("../root.zig").generic;
 
 pub fn BTree(comptime T: type, comptime Order: usize) type {
     comptime {
@@ -67,7 +68,7 @@ pub fn BTree(comptime T: type, comptime Order: usize) type {
 
         fn searchPos(key: T, key_arr: []const T) usize {
             var pos: usize = 0;
-            while (pos < key_arr.len and key > key_arr[pos]) {
+            while (pos < key_arr.len and Generic.greaterThan(T, key, key_arr[pos])) {
                 pos += 1;
             }
             return pos;
@@ -113,7 +114,7 @@ pub fn BTree(comptime T: type, comptime Order: usize) type {
             const n = ptr.?.n;
             const pos = searchPos(key, ptr.?.keys[0..n]);
 
-            if (pos < n and key == ptr.?.keys[pos]) {
+            if (pos < n and Generic.gEqual(T, key, ptr.?.keys[pos])) {
                 return .Duplicate;
             }
 
@@ -209,7 +210,7 @@ pub fn BTree(comptime T: type, comptime Order: usize) type {
             var status: KeyStatus = undefined;
 
             // Case 1: Key is in this node
-            if (pos < n and key == ptr.?.keys[pos]) {
+            if (pos < n and Generic.gEqual(T, key, ptr.?.keys[pos])) {
                 if (ptr.?.leaf) {
                     // Remove from leaf
                     for (pos + 1..n) |i| {
@@ -361,24 +362,29 @@ pub fn BTree(comptime T: type, comptime Order: usize) type {
 
         pub fn search(self: *Self, key: T) bool {
             var ptr = self.root;
-            print("Search path:\n", .{});
+            // print("Search path:\n", .{}); //Debug print
 
             while (ptr != null) {
-                // Print current node keys
-                for (0..ptr.?.n) |i| {
-                    print(" {}", .{ptr.?.keys[i]});
-                }
-                print("\n", .{});
+
+                // ==========================================
+                // DEBUG PRINT FOR SHOWING THE SEARCHED PATH.
+
+                //     // Print current node keys
+                //     for (0..ptr.?.n) |i| {
+                //         print(" {}", .{ptr.?.keys[i]});
+                //     }
+                //     print("\n", .{});
+                // ==========================================
 
                 const pos = searchPos(key, ptr.?.keys[0..ptr.?.n]);
-                if (pos < ptr.?.n and key == ptr.?.keys[pos]) {
-                    print("Key {} found\n", .{key});
+                if (pos < ptr.?.n and Generic.gEqual(T, key, ptr.?.keys[pos])) {
+                    // print("Key {} found\n", .{key});
                     return true;
                 }
                 ptr = ptr.?.children[pos];
             }
 
-            print("Key {} is not available\n", .{key});
+            // print("Key {} is not available\n", .{key});
             return false;
         }
 
@@ -502,27 +508,23 @@ pub fn BTree(comptime T: type, comptime Order: usize) type {
         }
 
         fn formatNode(self: *const Self, node: *const Node, depth: usize, writer: anytype) !void {
-            // Indent
             var i: usize = 0;
             while (i < depth) : (i += 1) {
                 try writer.writeAll("  ");
             }
 
-            // Print Keys
             try writer.print("[", .{});
             for (0..node.n) |k| {
                 if (k > 0) try writer.writeAll(" ");
-                try writer.print("{}", .{node.keys[k]});
+                try Generic.gPrint(@TypeOf(node.keys[k]), node.keys[k], writer);
             }
             try writer.print("] (L={})\n", .{node.leaf});
 
-            // Recurse Children
             if (!node.leaf) {
                 for (0..node.n + 1) |c| {
                     if (node.children[c]) |child| {
                         try self.formatNode(child, depth + 1, writer);
                     } else {
-                        // Optional: Print null slots
                         var j: usize = 0;
                         while (j < depth + 1) : (j += 1) {
                             try writer.writeAll("  ");
@@ -533,35 +535,4 @@ pub fn BTree(comptime T: type, comptime Order: usize) type {
             }
         }
     };
-}
-
-pub fn main() !void {
-    var gpa = std.heap.GeneralPurposeAllocator(.{}){};
-    defer _ = gpa.deinit();
-    const allocator = gpa.allocator();
-
-    var tree = BTree(i32, 3).init(allocator);
-    defer tree.deinit();
-
-    const vals = [_]i32{ 10, 20, 30, 40, 50, 60, 70 };
-    for (vals) |v| try tree.insert(v);
-
-    // 1. Use the new Format
-    print("Tree Structure:\n{f}\n", .{tree});
-
-    // 2. Search
-    _ = tree.search(6);
-
-    // 3. In-order Traversal
-    print("In-order: ", .{});
-    tree.inOrder();
-
-    // 4. Stats
-    print("Total Keys: {}\n", .{tree.totalKeys()});
-    print("Min: {}, Max: {}\n", .{ tree.getMin().?, tree.getMax().? });
-    print("Height: {}\n", .{tree.height()});
-
-    // 5. Delete
-    try tree.delete(20);
-    print("\nAfter deleting 6:\n{f}\n", .{tree});
 }

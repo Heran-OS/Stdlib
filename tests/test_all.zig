@@ -26,4 +26,5 @@ test "integration" {}
 
 test "unit" {
     std.testing.refAllDecls(@import("unit/test_btree.zig"));
+    std.testing.refAllDecls(@import("unit/test_b+tree.zig"));
 }

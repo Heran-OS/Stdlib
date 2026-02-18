@@ -152,7 +152,7 @@ This library is designed to work with:
 - [ ] Benchmark suite for performance comparison
 
 ### Phase 2: Tree Structures
-- [X] B-Tree implementation for database/index operations
+- [X] B-Tree & B(+)-Tree implementation for database/index operations
 - [ ] Red-Black Tree for ordered maps/sets
 - [ ] Radix Tree (compressed trie) for routing/prefix matching
 - [ ] Skip List for concurrent ordered structures

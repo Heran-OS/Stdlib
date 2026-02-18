@@ -33,7 +33,7 @@ test "BTree: Edge Case - Insert and Delete Internal Node" {
     try tree.insert(12);
     try tree.insert(13);
     try tree.insert(14);
-    // print("\n{f}\n", .{tree});
+    print("\n{f}\n", .{tree});
 
     // With Order 3 (Max 2 keys), the tree structure is likely:
     // Root: [11, 13]
@@ -183,6 +183,8 @@ fn benchmarkInsert(allocator: std.mem.Allocator, comptime Order: usize, count: u
     }
     const search_end = timer.read();
     std.debug.print("Order({d}) Searched 1000 items in {d}us\n", .{ Order, (search_end - search_start) / 1000 });
+
+    // print("\n{f}\n", .{tree});
 }
 
 test "BTree: Benchmark" {
@@ -190,7 +192,7 @@ test "BTree: Benchmark" {
 }
 
 test "BTree: toOwnedSlice" {
-    var tree = BTree(i32, 3).init(testing.allocator);
+    var tree = BTree(i32, 4).init(testing.allocator);
     defer tree.deinit();
 
     // Insert unsorted data
@@ -205,4 +207,5 @@ test "BTree: toOwnedSlice" {
 
     // Verify it is sorted correctly
     try testing.expectEqualSlices(i32, &[_]i32{ 5, 10, 15, 20 }, slice);
+    print("\n{f}\n", .{tree});
 }

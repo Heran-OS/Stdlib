@@ -67,13 +67,18 @@ build-run:
 .PHONY: test-unit
 test-unit:
 	@printf "$(BLUE)Running unit tests...$(NC)\n"
-	@$(ZIG) build test -- --test-filter "unit"
+	@$(ZIG) build test --summary all -- --test-filter "unit" 
+
+.PHONY: test-integration
+test-integration:
+	@printf "$(BLUE)Running integration tests...$(NC)\n"
+	@$(ZIG) build test -- --test-filter "integration" --summary all
 
 # --- All tests ---
 .PHONY: test-all
 test-all:
 	@printf "$(BLUE)Running all tests...$(NC)\n"
-	@$(ZIG) build test
+	@$(ZIG) build test --summary all
 
 # --- Test alias ---
 .PHONY: test
@@ -113,6 +118,7 @@ help:
 	@printf "  make build-run        - Run via 'zig build run'\n"
 	@printf "  make test             - Run all tests (alias)\n"
 	@printf "  make test-unit        - Run unit tests only\n"
+	@printf "  make test-integration - Run integration tests only\n"
 	@printf "  make test-all         - Run all tests\n"
 	@printf "  make check            - Syntax check\n"
 	@printf "  make clean            - Remove build artifacts\n"

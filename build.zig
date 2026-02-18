@@ -49,7 +49,6 @@ pub fn build(b: *std.Build) void {
         }),
     });
     lib_tests.root_module.addImport("Stdlib", stdlib_mod);
-
     const run_lib_tests = b.addRunArtifact(lib_tests);
     const test_step = b.step("test", "Run all tests");
     test_step.dependOn(&run_lib_tests.step);
